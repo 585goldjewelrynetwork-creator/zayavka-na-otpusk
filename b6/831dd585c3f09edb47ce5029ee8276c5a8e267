@@ -1,0 +1,19 @@
+chek-list/index.html
+  s_e33c28f75f7aa5::t_2a93ced10bf48b 1-189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b6831dd585c3f09edb47ce5029ee8276c5a8e267",
+  "prompts": {},
+  "sessions": {
+    "s_e33c28f75f7aa5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "95131846-0a9b-4691-8a90-22b2c2766b5b",
+        "model": "unknown"
+      },
+      "human_author": "Ольга Луценко <585goldjewelrynetwork@gmail.com>"
+    }
+  }
+}
