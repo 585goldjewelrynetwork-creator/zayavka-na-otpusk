@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чек-лист: проектируйте тренажёр как курс</title>
+<meta name="description" content="17 проверок тренажёра до запуска — по этапам проектирования курса.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#F42C24; --yellow:#FFE100; --pink:#FFEAEA; --ink:#111111; --paper:#F4EFE6; --white:#FFFFFF; --muted:#5b5650;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 "Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+h1,h2,.num,.tape,.btn,.count{font-family:"Oswald","Arial Narrow",Arial,sans-serif;text-transform:uppercase}
+
+header{background:var(--red);color:var(--white);padding:28px 0 40px;position:relative}
+.kicker{font:500 14px/1 "Oswald",sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.9;margin:0 0 10px}
+h1{font-weight:700;font-size:clamp(34px,8vw,64px);line-height:.98;margin:0;letter-spacing:.01em}
+.tape{display:inline-block;background:var(--yellow);color:var(--ink);font-weight:700;font-size:clamp(16px,3.6vw,22px);
+  padding:8px 16px;margin:22px 0 0;transform:rotate(-1.5deg);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+
+main{padding:24px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 18px}
+.count{font-weight:500;font-size:18px;letter-spacing:.03em}
+.count b{color:var(--red)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;border:2px solid var(--ink);background:var(--ink);color:var(--white);font-weight:500;font-size:15px;letter-spacing:.04em;
+  padding:9px 16px;text-decoration:none;cursor:pointer;line-height:1.1}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+section{background:var(--white);padding:16px 18px 12px;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.head{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}
+.num{flex:none;background:var(--red);color:var(--white);font-weight:700;font-size:22px;line-height:1;padding:6px 8px;min-width:44px;text-align:center}
+h2{font-weight:700;font-size:22px;line-height:1.05;margin:2px 0 3px}
+.as{margin:0;color:var(--muted);font-size:14px;font-style:italic}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid #ece6dc}
+label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--ink);background:var(--white);display:grid;place-content:center;cursor:pointer}
+input[type=checkbox]::after{content:"";width:12px;height:7px;border-left:3px solid var(--white);border-bottom:3px solid var(--white);transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+input[type=checkbox]:checked{background:var(--red);border-color:var(--red)}
+input[type=checkbox]:checked::after{opacity:1}
+input[type=checkbox]:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input:checked + span{color:var(--muted)}
+
+footer{padding:18px 0 32px}
+.final{background:var(--ink);color:var(--white);padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.final h2{font-size:clamp(22px,4.6vw,30px);margin:0}
+.final h2 span{color:var(--yellow)}
+.final a{color:var(--white)}
+.sign{margin:12px 0 0;color:var(--muted);font-size:14px}
+
+/* Печать и PDF: один лист A4 */
+@page{size:A4;margin:10mm}
+@media print{
+  body{background:var(--white);font-size:10.2pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none;padding:0}
+  header{padding:5mm 6mm 6mm}
+  .kicker{font-size:9pt;margin-bottom:2mm}
+  h1{font-size:30pt}
+  .tape{font-size:12pt;padding:1.5mm 4mm;margin-top:3mm}
+  main{padding:4mm 0 0}
+  .bar{display:none}
+  .grid{grid-template-columns:1fr 1fr;gap:3mm}
+  section{padding:3mm 4mm 2mm;box-shadow:none;border:0.3mm solid #ddd;break-inside:avoid;background:var(--paper)}
+  .num{font-size:14pt;min-width:11mm;padding:1.2mm 1.5mm}
+  h2{font-size:14pt}
+  .as{font-size:9pt}
+  li{border-top-color:#ddd5c8}
+  label{padding:1.4mm 0;gap:2.5mm}
+  input[type=checkbox]{width:4mm;height:4mm;border-width:0.4mm;background:var(--white) !important}
+  input[type=checkbox]::after{display:none}
+  input:checked + span{color:var(--ink)}
+  footer{padding:3mm 0 0}
+  .final{padding:3mm 4mm}
+  .final h2{font-size:15pt}
+  .final .link{font-size:9pt}
+  .sign{font-size:9pt;margin-top:2mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker">Пять ошибок в вайбкодинге · чек-лист</p>
+    <h1>Проектируйте тренажёр<br>как курс</h1>
+    <div class="tape">Код пишет нейросеть. Путь ученика — вы.</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="bar">
+    <div class="count" id="count" aria-live="polite">Отмечено <b>0</b> из 17</div>
+    <div class="btns">
+      <a class="btn" href="chek-list.pdf" download="Чек-лист — проектируйте тренажёр как курс.pdf">Скачать PDF</a>
+      <button class="btn ghost" type="button" id="reset">Снять отметки</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section>
+      <div class="head"><div class="num">00</div><div><h2>Условия обучения</h2><p class="as">Как анализ аудитории: где ученик будет работать</p></div></div>
+      <ul>
+        <li><label><input type="checkbox"><span>Коллега открыл ссылку на своём рабочем месте, со своего компьютера и телефона, в своей сети.</span></label></li>
+        <li><label><input type="checkbox"><span>Проверили и на iPhone, и на Android: телефоны ведут себя по-разному.</span></label></li>
+        <li><label><input type="checkbox"><span>Данные дошли до вас: открыли таблицу или отчёт, а не поверили экрану «Готово».</span></label></li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="head"><div class="num">01</div><div><h2>Одна учебная задача</h2><p class="as">Как цель курса</p></div></div>
+      <ul>
+        <li><label><input type="checkbox"><span>Сформулировали, что сотрудник должен уметь после тренажёра.</span></label></li>
+        <li><label><input type="checkbox"><span>Один путь «открыл → сделал → результат дошёл до вас» работает целиком. Остальное — потом.</span></label></li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="head"><div class="num">02</div><div><h2>Ошибки ученика</h2><p class="as">Как типичные ошибки, которые мы закладываем в задания</p></div></div>
+      <ul>
+        <li><label><input type="checkbox"><span>Пропустите поле, вбейте ерунду («.», «-», опечатку в фамилии), поставьте даты задом наперёд.</span></label></li>
+        <li><label><input type="checkbox"><span>Нажмите кнопку дважды, обновите страницу на полпути, кликните мимо окна.</span></label></li>
+        <li><label><input type="checkbox"><span>Погоняйте на реальном объёме: сотни записей, а не десять.</span></label></li>
+        <li><label><input type="checkbox"><span>После каждой правки проверьте и соседние функции.</span></label></li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="head"><div class="num">03</div><div><h2>Экспертиза содержания</h2><p class="as">Как проверка курса экспертом</p></div></div>
+      <ul>
+        <li><label><input type="checkbox"><span>Прогнали 2–3 примера с заранее известным ответом.</span></label></li>
+        <li><label><input type="checkbox"><span>Сверили: сколько строк отдали, столько и загрузилось.</span></label></li>
+        <li><label><input type="checkbox"><span>Каждую ссылку открыли руками.</span></label></li>
+        <li><label><input type="checkbox"><span>Про каждую цифру спросили: откуда она взялась?</span></label></li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="head"><div class="num">04</div><div><h2>Всё работает на цель</h2><p class="as">Как в курсе нет слайда «для красоты»</p></div></div>
+      <ul>
+        <li><label><input type="checkbox"><span>Про каждую кнопку ответили, какую задачу сотрудника она решает. Нет ответа — кнопку убрать.</span></label></li>
+        <li><label><input type="checkbox"><span>Нет двух кнопок, которые делают одно и то же, и сотрудник не видит настроек разработчика.</span></label></li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="head"><div class="num">05</div><div><h2>Пилот</h2><p class="as">Как апробация курса на группе</p></div></div>
+      <ul>
+        <li><label><input type="checkbox"><span>Отдали коллеге без подсказок и молча смотрели, где он споткнулся.</span></label></li>
+        <li><label><input type="checkbox"><span>После этого проверили, что на самом деле сохранилось.</span></label></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <div class="final">
+    <h2>Код пишет нейросеть. <span>Путь ученика — вы.</span></h2>
+    <span class="link">Тренажёр из доклада: <a href="../">585goldjewelrynetwork-creator.github.io/zayavka-na-otpusk</a></span>
+  </div>
+  <p class="sign">Ольга Луценко, руководитель отдела обучения 585 GOLD</p>
+</footer>
+
+<script>
+(function(){
+  var KEY='chek-list-v2';
+  var boxes=[].slice.call(document.querySelectorAll('input[type=checkbox]'));
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(boxes.map(function(b){return b.checked})))}catch(e){}}
+  function count(){
+    var n=boxes.filter(function(b){return b.checked}).length;
+    document.getElementById('count').innerHTML='Отмечено <b>'+n+'</b> из '+boxes.length;
+  }
+  var st=load();
+  boxes.forEach(function(b,i){b.checked=!!st[i];b.addEventListener('change',function(){save();count()})});
+  document.getElementById('reset').addEventListener('click',function(){boxes.forEach(function(b){b.checked=false});save();count()});
+  count();
+})();
+</script>
+</body>
+</html>
